@@ -123,8 +123,8 @@ function App() {
   const fileCount = Object.keys(sandpackFiles).filter((path) => !sandpackFiles[path].hidden).length
 
   const sandpackKey = useMemo(() => {
-    return `${projectName}-${Date.now()}`
-  }, [projectName, sandpackFiles])
+    return `${projectName}-${fileCount}-${Object.keys(sandpackFiles).join('|')}`
+  }, [fileCount, projectName, sandpackFiles])
 
   async function generateProject() {
     const trimmedPrompt = prompt.trim()
@@ -287,8 +287,16 @@ function App() {
           options={{
             activeFile: '/src/App.jsx',
             visibleFiles: getVisibleFiles(sandpackFiles),
-            recompileMode: 'immediate',
-            autorun: true,
+            recompileMode: 'delayed',
+            recompileDelay: 450,
+          }}
+          customSetup={{
+            dependencies: {
+              '@vitejs/plugin-react': 'latest',
+              vite: 'latest',
+              react: 'latest',
+              'react-dom': 'latest',
+            },
           }}
         >
           <SandpackLayout className="sandpack-shell">
