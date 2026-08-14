@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import axios from 'axios'
 import {
   SandpackCodeEditor,
@@ -48,6 +48,7 @@ export default function App() {
 }
 `,
   },
+
   '/src/App.css': {
     code: `.empty-preview {
   min-height: 100vh;
@@ -80,6 +81,7 @@ export default function App() {
 }
 `,
   },
+
   '/src/main.jsx': {
     code: `import React from 'react'
 import { createRoot } from 'react-dom/client'
@@ -93,6 +95,7 @@ createRoot(document.getElementById('root')).render(
 `,
     hidden: true,
   },
+
   '/index.html': {
     code: `<!doctype html>
 <html lang="en">
@@ -120,11 +123,10 @@ function App() {
   const [completedSteps, setCompletedSteps] = useState([])
 
   const projectName = project?.project_name || 'Browser Sandbox'
-  const fileCount = Object.keys(sandpackFiles).filter((path) => !sandpackFiles[path].hidden).length
 
-  const sandpackKey = useMemo(() => {
-    return `${projectName}-${fileCount}-${Object.keys(sandpackFiles).join('|')}`
-  }, [fileCount, projectName, sandpackFiles])
+  const fileCount = Object.keys(sandpackFiles).filter(
+    (path) => !sandpackFiles[path].hidden,
+  ).length
 
   async function generateProject() {
     const trimmedPrompt = prompt.trim()
@@ -149,21 +151,32 @@ function App() {
         throw new Error('Backend returned no generated files.')
       }
 
-      setCompletedSteps(['Prompt received', 'Generating React files'])
+      setCompletedSteps([
+        'Prompt received',
+        'Generating React files',
+      ])
 
-      const mappedFiles = mapFilesToSandpack(generatedProject.files)
+      const mappedFiles = mapFilesToSandpack(
+        generatedProject.files,
+      )
 
       setCompletedSteps([
         'Prompt received',
         'Generating React files',
         'Mapping files into Sandpack',
       ])
+
       setProject(generatedProject)
       setSandpackFiles(mappedFiles)
+
       setCompletedSteps(progressSteps)
       setStatus('ready')
     } catch (err) {
-      const message = err.response?.data?.error || err.message || 'Generation failed.'
+      const message =
+        err.response?.data?.error ||
+        err.message ||
+        'Generation failed.'
+
       setError(message)
       setStatus('error')
     }
@@ -176,6 +189,7 @@ function App() {
           <span className="brand-mark">
             <Sparkles size={22} />
           </span>
+
           <span>
             <strong>NeuralForge</strong>
             <small>Browser-native AI builder</small>
@@ -190,7 +204,9 @@ function App() {
 
           <textarea
             value={prompt}
-            onChange={(event) => setPrompt(event.target.value.slice(0, 700))}
+            onChange={(event) =>
+              setPrompt(event.target.value.slice(0, 700))
+            }
             placeholder="Describe the React app you want to generate..."
           />
 
@@ -200,15 +216,27 @@ function App() {
             disabled={!prompt.trim() || status === 'loading'}
             onClick={generateProject}
           >
-            {status === 'loading' ? <Loader2 className="spin" size={18} /> : <Play size={18} />}
-            {status === 'loading' ? 'Generating...' : 'Generate app'}
+            {status === 'loading' ? (
+              <Loader2 className="spin" size={18} />
+            ) : (
+              <Play size={18} />
+            )}
+
+            {status === 'loading'
+              ? 'Generating...'
+              : 'Generate app'}
           </button>
         </section>
 
         <section className="suggestion-card">
           <p>Try one</p>
+
           {starterPrompts.map((item) => (
-            <button type="button" key={item} onClick={() => setPrompt(item)}>
+            <button
+              type="button"
+              key={item}
+              onClick={() => setPrompt(item)}
+            >
               {item}
             </button>
           ))}
@@ -217,25 +245,43 @@ function App() {
         <section className="status-card">
           <div className="panel-heading">
             <p>Build status</p>
-            <span>{completedSteps.length}/{progressSteps.length}</span>
+            <span>
+              {completedSteps.length}/{progressSteps.length}
+            </span>
           </div>
 
           <div className="timeline">
             {progressSteps.map((step, index) => {
               const done = completedSteps.includes(step)
-              const active = status === 'loading' && index === completedSteps.length
+
+              const active =
+                status === 'loading' &&
+                index === completedSteps.length
 
               return (
-                <div className={done ? 'step done' : active ? 'step active' : 'step'} key={step}>
+                <div
+                  className={
+                    done
+                      ? 'step done'
+                      : active
+                        ? 'step active'
+                        : 'step'
+                  }
+                  key={step}
+                >
                   <span>
                     {done ? (
                       <CheckCircle2 size={16} />
                     ) : active ? (
-                      <Loader2 className="spin" size={16} />
+                      <Loader2
+                        className="spin"
+                        size={16}
+                      />
                     ) : (
                       index + 1
                     )}
                   </span>
+
                   <p>{step}</p>
                 </div>
               )
@@ -252,26 +298,52 @@ function App() {
 
         <section className="architecture-card">
           <p>Execution model</p>
-          <strong>Backend generates JSON. Sandpack runs React in the browser.</strong>
-          <span>No subprocess, no per-user Vite server, no localhost preview dependency.</span>
+
+          <strong>
+            Backend generates JSON. Sandpack runs React in the browser.
+          </strong>
+
+          <span>
+            No subprocess, no per-user Vite server, no localhost
+            preview dependency.
+          </span>
         </section>
       </aside>
 
       <section className="workspace">
         <header className="workspace-header">
           <div>
-            <p className="eyebrow">Browser execution environment</p>
+            <p className="eyebrow">
+              Browser execution environment
+            </p>
+
             <h1>{projectName}</h1>
           </div>
+
           <div className="workspace-meta">
-            <span className={status === 'loading' ? 'status-pill active' : 'status-pill'}>
-              {status === 'loading' ? <Loader2 className="spin" size={16} /> : <CheckCircle2 size={16} />}
-              {status === 'loading' ? 'Generating' : 'Ready'}
+            <span
+              className={
+                status === 'loading'
+                  ? 'status-pill active'
+                  : 'status-pill'
+              }
+            >
+              {status === 'loading' ? (
+                <Loader2 className="spin" size={16} />
+              ) : (
+                <CheckCircle2 size={16} />
+              )}
+
+              {status === 'loading'
+                ? 'Generating'
+                : 'Ready'}
             </span>
+
             <span>
               <FileCode2 size={16} />
               {fileCount} files
             </span>
+
             <span>
               <TerminalSquare size={16} />
               Sandpack React
@@ -279,8 +351,12 @@ function App() {
           </div>
         </header>
 
+        {/* IMPORTANT:
+            Do NOT give SandpackProvider a dynamic key.
+            This keeps the browser environment alive instead
+            of destroying and recreating it after every generation.
+        */}
         <SandpackProvider
-          key={sandpackKey}
           template="vite-react"
           files={sandpackFiles}
           theme="dark"
@@ -290,23 +366,21 @@ function App() {
             recompileMode: 'delayed',
             recompileDelay: 450,
           }}
-          customSetup={{
-            dependencies: {
-              '@vitejs/plugin-react': 'latest',
-              vite: 'latest',
-              react: 'latest',
-              'react-dom': 'latest',
-            },
-          }}
         >
           <SandpackLayout className="sandpack-shell">
             <div className="files-pane">
-              <div className="pane-title">Files</div>
+              <div className="pane-title">
+                Files
+              </div>
+
               <SandpackFileExplorer />
             </div>
 
             <div className="editor-pane">
-              <div className="pane-title">Code editor</div>
+              <div className="pane-title">
+                Code editor
+              </div>
+
               <SandpackCodeEditor
                 showTabs
                 showLineNumbers
@@ -317,7 +391,10 @@ function App() {
             </div>
 
             <div className="preview-pane">
-              <div className="pane-title">Live preview</div>
+              <div className="pane-title">
+                Live preview
+              </div>
+
               <SandpackPreview
                 showOpenInCodeSandbox={false}
                 showRefreshButton
@@ -337,25 +414,37 @@ function mapFilesToSandpack(files) {
   }
 
   for (const file of files) {
-    if (!file.path || typeof file.content !== 'string') {
+    if (
+      !file.path ||
+      typeof file.content !== 'string'
+    ) {
       continue
     }
 
-    const normalizedPath = normalizeSandpackPath(file.path)
+    const normalizedPath = normalizeSandpackPath(
+      file.path,
+    )
 
     mappedFiles[normalizedPath] = {
       code: file.content,
     }
   }
 
-  mappedFiles['/src/main.jsx'] = initialFiles['/src/main.jsx']
-  mappedFiles['/index.html'] = initialFiles['/index.html']
+  // Keep NeuralForge's own entry files.
+  // The generated project only controls its application files.
+  mappedFiles['/src/main.jsx'] =
+    initialFiles['/src/main.jsx']
+
+  mappedFiles['/index.html'] =
+    initialFiles['/index.html']
 
   return mappedFiles
 }
 
 function normalizeSandpackPath(path) {
-  const normalized = path.replace(/\\/g, '/').replace(/^\/+/, '')
+  const normalized = path
+    .replace(/\\/g, '/')
+    .replace(/^\/+/, '')
 
   return `/${normalized}`
 }
